@@ -15,7 +15,11 @@ public final class PhilosopherRoom implements Runnable {
 
     private final int iterations;
 
-    public PhilosopherRoom(int id, ForkMonitor left, ForkMonitor right, CustomSemaphore room, int iterations) {
+    public PhilosopherRoom(int id,
+                           ForkMonitor left,
+                           ForkMonitor right,
+                           CustomSemaphore room,
+                           int iterations) {
         this.id = id;
         this.left = left;
         this.right = right;

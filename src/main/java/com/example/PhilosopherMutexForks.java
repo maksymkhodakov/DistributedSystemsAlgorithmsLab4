@@ -18,7 +18,11 @@ public final class PhilosopherMutexForks implements Runnable {
     private final CustomSemaphore mutex;
     private final int iterations;
 
-    public PhilosopherMutexForks(int id, ForkSemaphore left, ForkSemaphore right, CustomSemaphore mutex, int iterations) {
+    public PhilosopherMutexForks(int id,
+                                 ForkSemaphore left,
+                                 ForkSemaphore right,
+                                 CustomSemaphore mutex,
+                                 int iterations) {
         this.id = id;
         this.left = left;
         this.right = right;
