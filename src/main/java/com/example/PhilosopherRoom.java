@@ -34,8 +34,7 @@ public final class PhilosopherRoom implements Runnable {
                 think();
 
                 Logger.log(id, "wants to eat (iteration " + i + ")");
-                room.acquire();
-                Logger.log(id, "entered room (room permits left=" + room.availablePermits() + ")");
+                room.acquire(p -> Logger.log(id, "entered room (room permits left=" + p + ")"));
 
                 // Naive order: left then right.
                 // Deadlock is prevented by room = N-1.
@@ -53,8 +52,7 @@ public final class PhilosopherRoom implements Runnable {
                 left.putDown();
                 Logger.log(id, "put down LEFT fork " + left.id());
 
-                room.release();
-                Logger.log(id, "left room (room permits left=" + room.availablePermits() + ")");
+                room.release(p -> Logger.log(id, "left room (room permits left=" + p + ")"));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

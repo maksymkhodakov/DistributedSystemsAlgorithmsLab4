@@ -1,5 +1,6 @@
 package com.example;
 
+import java.util.function.IntConsumer;
 
 /**
  * Custom semaphore implemented using synchronized + wait/notify.
@@ -18,11 +19,21 @@ public final class CustomSemaphore {
         this.permits = initialPermits;
     }
 
-    public synchronized void acquire() throws InterruptedException {
+    public synchronized int acquire() throws InterruptedException {
         while (permits == 0) {
             wait();
         }
-        permits--;
+        return --permits;
+    }
+
+    /** Acquires a permit and invokes {@code onAcquired} with the remaining permit count
+     *  atomically inside the synchronized block, before any other thread can observe the change. */
+    public synchronized void acquire(IntConsumer onAcquired) throws InterruptedException {
+        while (permits == 0) {
+            wait();
+        }
+        --permits;
+        onAcquired.accept(permits);
     }
 
     public synchronized boolean tryAcquire() {
@@ -33,12 +44,17 @@ public final class CustomSemaphore {
         return false;
     }
 
-    public synchronized void release() {
-        permits++;
+    public synchronized int release() {
+        int p = ++permits;
         notifyAll();
+        return p;
     }
 
-    public synchronized int availablePermits() {
-        return permits;
+    /** Increments permits, invokes {@code onReleased} with the new permit count atomically
+     *  inside the synchronized block (before notifyAll), then wakes waiters. */
+    public synchronized void release(IntConsumer onReleased) {
+        ++permits;
+        onReleased.accept(permits);
+        notifyAll();
     }
 }
